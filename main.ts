@@ -33,8 +33,9 @@ if (existsSync(join(here, "screenshots"))) {
 }
 
 try {
-  writeFileSync(join(out, "dossier.json"), buildDossier(out, caps));
-  console.log("dossier.json written to", out);
+  const dossier = buildDossier(out, caps);
+  writeFileSync(join(out, "dossier.json"), dossier);
+  console.log(`dossier.json written to ${out} (${dossier.length} bytes, game + screenshots handed in)`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`main.ts: no dossier.json written: ${err.message}`);

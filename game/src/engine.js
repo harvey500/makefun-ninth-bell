@@ -205,10 +205,18 @@ export function endPlayerTurn(state) {
 export function rivalStep(state) {
   const me = state.rival, foe = state.player;
   if (state.screen !== "duel") return false;
-  // Play the most expensive affordable card; prefer creatures early.
+  // Play the most expensive affordable card; a founder near death
+  // reaches for healing first instead of dying with it in hand.
   const playable = me.hand
     .filter((c) => c.cost <= me.energy && (c.kind !== "creature" || me.board.length < 4))
-    .sort((a, b) => b.cost - a.cost);
+    .sort((a, b) => {
+      if (me.hp <= 10) {
+        const healA = a.kind === "spell" && a.fx.heal ? 1 : 0;
+        const healB = b.kind === "spell" && b.fx.heal ? 1 : 0;
+        if (healA !== healB) return healB - healA;
+      }
+      return b.cost - a.cost;
+    });
   if (playable.length) {
     const card = playable[0];
     me.hand.splice(me.hand.indexOf(card), 1);
